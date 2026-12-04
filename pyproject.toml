@@ -132,8 +132,24 @@ testpaths = ["tests"]
 python_files = ["test_*.py"]
 
 # ----------------------------------------------------------------------------
-# Type checkers (basedpyright is not run in CI yet)
+# Type checkers. mypy as django-codenerix, with the test settings.
 # ----------------------------------------------------------------------------
+[tool.mypy]
+python_version = "3.10"
+plugins = ["mypy_django_plugin.main"]
+follow_imports = "normal"
+warn_redundant_casts = true
+warn_unused_ignores = true
+
+[tool.django-stubs]
+django_settings_module = "tests.settings"
+
+# lib/cryptography.py imports Crypto (pycryptodome), which no requirement of
+# the package provides; the import is left as it is
+[[tool.mypy.overrides]]
+module = ["Crypto.*"]
+ignore_missing_imports = true
+
 [tool.pyright]
 venvPath         = "."
 venv             = ".venv"

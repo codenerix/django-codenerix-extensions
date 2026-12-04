@@ -3,8 +3,8 @@
 # CI does not run:
 #   - ruff (lint) and uv-lock run from pinned mirrors; ruff (format) only on
 #     tests/, as CI
-#   - pymarkdown runs via `uv run` so it resolves the project venv. Run
-#     `uv sync` once first.
+#   - mypy and pymarkdown run via `uv run` so they resolve the project venv and
+#     all imports. Run `uv sync` once first.
 default_language_version:
   python: python3.10
 
@@ -55,10 +55,19 @@ repos:
       - id: uv-lock
 
   # ==========================================================================
-  # Markdown lint via uv run (needs the project venv)
+  # Type-checker and markdown via uv run (need the project venv)
   # ==========================================================================
   - repo: local
     hooks:
+      # Whole package, like CI: per-file mypy is unsound because inference
+      # crosses files.
+      - id: mypy
+        name: mypy
+        entry: uv run mypy codenerix_extensions
+        language: system
+        files: ^codenerix_extensions/.*\.py$
+        pass_filenames: false
+
       - id: pymarkdown
         name: pymarkdown
         entry: uv run pymarkdown scan

@@ -59,7 +59,7 @@ Done once per project; you do **not** repeat this for each release.
    `master` and contains `origin/master` (fetched first), the tag `vX.Y.Z`
    exists neither locally nor on origin, `CHANGELOG` has an entry for it,
    and there are no untracked files.
-2. `lint` (ruff), `test` and `build-check` (local build plus the
+2. `lint` (ruff, mypy), `test` and `build-check` (local build plus the
    wheel file-list guard).
 3. Commits the pending changes as `Release X.Y.Z` (skipped if the bump is
    already committed), creates the annotated tag `vX.Y.Z` with the

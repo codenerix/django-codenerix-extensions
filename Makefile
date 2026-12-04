@@ -11,8 +11,11 @@ cleancache:
 	done
 
 lint:
-	-# Lint, same commands as the CI workflow...
+	-# Lint and type checks, same commands as the CI workflow...
 	uv run ruff check .
+	@# Only tests/ is formatted yet; the package keeps its layout until its cleanup
+	uv run ruff format --check tests
+	uv run mypy codenerix_extensions
 
 test:
 	-# Run tests...
