@@ -1,0 +1,160 @@
+# Releasing django-codenerix-extensions
+
+This document describes how to cut and publish a new release of
+`django-codenerix-extensions` to PyPI. The process is the same as in
+`django-codenerix` and `codenerix-lib`.
+
+## How it works
+
+- **Single source of truth for the version:** `codenerix_extensions/__init__.py`
+  (`__version__ = "X.Y.Z"`). Hatchling reads it at build time via
+  `[tool.hatch.version]`.
+- **Releases are driven by Git tags + GitHub Releases.** Publishing a
+  GitHub Release triggers `.github/workflows/release.yml`, which builds
+  the sdist + wheel and uploads them to PyPI.
+- **No tokens or secrets.** Publishing uses PyPI Trusted Publishing
+  (OIDC): the workflow proves its identity to PyPI with a short-lived
+  token that only exists during the run.
+
+The release workflow enforces two guards and refuses to publish if either
+fails:
+
+1. **Tag matches `__version__`:** the tag (`vX.Y.Z`) must match the
+   version string in `codenerix_extensions/__init__.py`.
+2. **The wheel ships exactly the tracked package files:** the file list of
+   the wheel (without its `.dist-info`) must equal
+   `git ls-files codenerix_extensions`, so no catalog or static file
+   is missing and no cache or stray file slips in
+   (`scripts/check-wheel-files.sh`).
+
+## One-time setup
+
+Done once per project; you do **not** repeat this for each release.
+
+1. **PyPI Trusted Publisher.** On PyPI, go to the project
+   (`django-codenerix-extensions`) then *Settings → Publishing → Add a new
+   publisher*, and register:
+   - Owner: `codenerix`
+   - Repository: `django-codenerix-extensions`
+   - Workflow: `release.yml`
+   - Environment: `pypi`
+2. **GitHub environment.** In GitHub, go to *Settings → Environments* and
+   create an environment named `pypi`. Optionally add required reviewers
+   there to require manual approval before each publish.
+
+## Cutting a release
+
+1. **Bump the version** in `codenerix_extensions/__init__.py`.
+2. **Update the changelog.** Add a `## [X.Y.Z] - YYYY-MM-DD` entry to
+   `CHANGELOG`.
+3. **Publish:**
+
+   ```bash
+   make publish
+   ```
+
+`make publish` runs, in order, stopping at the first failure:
+
+1. `release-guards`: the version is readable, the current branch is
+   `master` and contains `origin/master` (fetched first), the tag `vX.Y.Z`
+   exists neither locally nor on origin, `CHANGELOG` has an entry for it,
+   and there are no untracked files.
+2. `lint` (ruff), `test` and `build-check` (local build plus the
+   wheel file-list guard).
+3. Commits the pending changes as `Release X.Y.Z` (skipped if the bump is
+   already committed), creates the annotated tag `vX.Y.Z` with the
+   `CHANGELOG` section, headings included, as its message, and pushes
+   `master` and the tag.
+4. Waits for the CI run on that commit and stops if it is not green.
+5. Creates the GitHub Release from the tag, which triggers
+   `release.yml`, and follows that run until it finishes.
+
+A green Release run means it is live on PyPI:
+<https://pypi.org/project/django-codenerix-extensions/>
+
+## Recovery
+
+What is public after each step decides the way back. PyPI never accepts a
+different file under a name it already holds, not even after the release is
+deleted there.
+
+- **The push is rejected** (for example `master` moved on origin after the
+  guards ran). The push is atomic, so neither `master` nor the tag reached
+  origin and nothing is public: delete the local tag (`git tag -d vX.Y.Z`),
+  pull, and run `make publish` again.
+- **CI is red after the tag push.** `make publish` stops before the GitHub
+  Release exists, so nothing reached PyPI; the version bump commit and the
+  tag are on origin. If the run failed for a reason outside the code (a
+  runner or network error), re-run it (`gh run rerun <run-id> --failed`, or
+  *Re-run failed jobs* on the Actions page) and, once it is green, finish by
+  hand: `gh release create vX.Y.Z --title X.Y.Z --notes-from-tag`, then
+  follow the Release run. If the code must change, delete the tag (see
+  below), fix and commit on `master`, and run `make publish` again: the
+  commit step is skipped because the bump is already committed.
+- **The Release run failed.** Read which step failed. If it failed before
+  "Publish to PyPI" (tag guard, build, wheel file list) or that step
+  uploaded nothing (for example the Trusted Publisher or the `pypi`
+  environment is not set up yet), fix the cause outside the tag (PyPI or
+  GitHub settings) and re-run the failed job on the same run: no new tag
+  or release is needed. If the cause is in the tagged code, delete the
+  release and the tag (below) and cut them again.
+- **Deleting a tag and its GitHub Release.** Only when nothing of that
+  version reached PyPI, that is when this prints `404`:
+
+  ```bash
+  curl -s -o /dev/null -w '%{http_code}\n' https://pypi.org/pypi/django-codenerix-extensions/X.Y.Z/json
+  ```
+
+  Then:
+
+  ```bash
+  gh release delete vX.Y.Z --cleanup-tag --yes   # release and remote tag
+  git push origin :refs/tags/vX.Y.Z              # remote tag, if no release existed
+  git tag -d vX.Y.Z                              # local tag
+  ```
+
+  If any file of that version is on PyPI, do not re-make it: bump to the
+  next patch version and release that.
+- **Partial upload** (the sdist reached PyPI, the wheel did not). PyPI
+  accepts the identical file again, but refuses a file of the same name
+  with different content. Re-running the failed Release job rebuilds both
+  files on a new runner, and the rebuilt archive can differ byte for byte
+  from the one already uploaded, so it may be refused:
+  when in doubt, release the next patch version.
+- **A leftover `.tagmsg`.** It is ignored by git, so it does not trip the
+  untracked-files guard; `make publish` overwrites it on the next run.
+
+## Versioning convention
+
+Semantic versioning, `MAJOR.MINOR.PATCH`:
+
+- **PATCH:** bug fixes, no API changes.
+- **MINOR:** new backwards-compatible features, or behaviour changes that
+  need action from users (documented in `CHANGELOG`).
+- **MAJOR:** backwards-incompatible changes.
+
+The Git tag is always `v` + the version (e.g. `v4.0.5`).
+
+## Building locally (no publish)
+
+```bash
+make build-check
+```
+
+## Troubleshooting
+
+- **I pushed the tag but nothing was published.** The tag push does not
+  trigger anything on its own. The workflow runs on the *release
+  published* event, so a GitHub Release must be created **and published**
+  from the tag (`gh release create vX.Y.Z --notes-from-tag`, or the web
+  UI). A *draft* release also does nothing until published.
+- **Workflow fails on "Tag must match `__version__`".** You tagged a
+  version that does not match `codenerix_extensions/__init__.py`. Fix the version
+  string (or the tag) so they agree, then re-tag.
+- **Workflow fails on "Verify the wheel file list".** The diff in the log
+  names each file: `-` lines are tracked but missing from the wheel, `+`
+  lines are in the wheel but not tracked. Check
+  `[tool.hatch.build.targets.wheel]` in `pyproject.toml` and `.gitignore`.
+- **`uv publish` is rejected by PyPI.** The Trusted Publisher config on
+  PyPI does not match this repo/workflow/environment. Re-check owner,
+  repository, workflow filename, and environment name.
