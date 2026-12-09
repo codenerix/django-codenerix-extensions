@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - README: badges for PyPI, CI, the SonarQube Cloud quality gate, Python and
   Django versions, license and changelog.
+- Secret scanning: a gitleaks pre-commit hook and a CI job check every
+  commit (RELEASING.md, "Secret scanning").
 
 ## [4.0.5] - 2026-12-04
 ### Changed
