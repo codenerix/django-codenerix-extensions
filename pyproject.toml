@@ -7,7 +7,7 @@ name = "django-codenerix-extensions"
 dynamic = ["version"]
 description = "Codenerix Extensions is a module that enables CODENERIX to set extensions on serveral platforms in a general manner."
 readme = "README.rst"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 authors = [
@@ -35,7 +35,6 @@ classifiers = [
     "Operating System :: OS Independent",
     "Programming Language :: Python",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
@@ -81,7 +80,7 @@ dev = [
 # ----------------------------------------------------------------------------
 [tool.ruff]
 line-length = 100
-target-version = "py310"
+target-version = "py311"
 
 [tool.ruff.lint]
 # E, W: pycodestyle | F: pyflakes | B: bugbear | I: isort
@@ -135,7 +134,7 @@ python_files = ["test_*.py"]
 # Type checkers. mypy as django-codenerix, with the test settings.
 # ----------------------------------------------------------------------------
 [tool.mypy]
-python_version = "3.10"
+python_version = "3.11"
 plugins = ["mypy_django_plugin.main"]
 follow_imports = "normal"
 warn_redundant_casts = true
@@ -153,7 +152,7 @@ ignore_missing_imports = true
 [tool.pyright]
 venvPath         = "."
 venv             = ".venv"
-pythonVersion    = "3.10"
+pythonVersion    = "3.11"
 typeCheckingMode = "standard"
 include          = ["codenerix_extensions"]
 
