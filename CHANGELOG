@@ -22,6 +22,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `master`. The "Recovery" section says how to put the release commit back
   on top of origin after a rejected push.
 
+### Removed
+- `codenerix_extensions.lib.cryptography` (`AESCipher`). It imported
+  `Crypto`, which no requirement of the package provides, and its
+  `encrypt()` failed on every Python 3 input. Use
+  `codenerix_lib.cryptography.AESCipher`, which reads and writes the same
+  format as `cryptography.js`; its `decrypt()` returns bytes. The static
+  `cryptography.js` and the bundled crypto-js stay.
+
 ## [4.0.5] - 2026-12-04
 ### Changed
 - Packaging moved from setup.py to pyproject.toml (hatchling) and uv.lock;

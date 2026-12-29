@@ -16,9 +16,6 @@ import codenerix_extensions
 
 PACKAGE_DIR = Path(codenerix_extensions.__file__).parent
 
-# Imports Crypto (pycryptodome), which no requirement of the package provides
-SKIP_MODULES = {"codenerix_extensions.lib.cryptography"}
-
 # The package's own scripts, and the crypto-js files cryptography.js says it needs
 STATIC_FILES = [
     "codenerix_extensions/js/codenerix_extensions.js",
@@ -35,7 +32,7 @@ STATIC_FILES = [
 
 def _modules() -> list[str]:
     infos = pkgutil.walk_packages([str(PACKAGE_DIR)], prefix="codenerix_extensions.")
-    return sorted(info.name for info in infos if info.name not in SKIP_MODULES)
+    return sorted(info.name for info in infos)
 
 
 def _catalogs() -> list[Path]:

@@ -117,9 +117,6 @@ repos:
     hooks:
       - id: bandit
         args: ["-r", "-lll"]
-        # B413 on its Crypto imports: the module is left as it is (Crypto is
-        # not provided by any requirement of the package)
-        exclude: ^codenerix_extensions/lib/cryptography\.py$
 
 # pre-commit uses re.search, so each name is anchored to whole path segments;
 # a bare `\.git` also matched `.github/` and `.gitignore`, and `dist`/`build`
