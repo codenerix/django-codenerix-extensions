@@ -53,8 +53,8 @@ release-guards:
 		echo "ERROR: no CHANGELOG entry for $(VERSION)"; exit 1; }
 	@# The catalog tests skip without gettext outside CI, so a release cut on a
 	@# machine without it would not run them
-	@command -v msgfmt >/dev/null 2>&1 || { \
-		echo "ERROR: gettext (msgfmt) not found: the catalog tests would be skipped"; exit 1; }
+	@command -v msgfmt >/dev/null 2>&1 && command -v msgunfmt >/dev/null 2>&1 || { \
+		echo "ERROR: gettext (msgfmt, msgunfmt) not found: the catalog tests would be skipped"; exit 1; }
 	@# `git commit -am` below commits every tracked change: with the bump not
 	@# yet committed, only the version and the CHANGELOG may differ from HEAD
 	@other=$$(git diff --name-only HEAD -- . ':!CHANGELOG' ':!codenerix_extensions/__init__.py'); \

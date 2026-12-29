@@ -1,5 +1,6 @@
 """Smoke tests: the app loads, the checks pass, every module imports, the
-catalogs compile and the static files the package names are found."""
+catalogs compile, the shipped catalog matches its source and the static files
+the package names are found."""
 
 import importlib
 import pkgutil
@@ -15,6 +16,21 @@ from django.core.management import call_command
 import codenerix_extensions
 
 PACKAGE_DIR = Path(codenerix_extensions.__file__).parent
+
+# Every module of the package: a module deleted or added by mistake shows here
+MODULES = [
+    "codenerix_extensions.files",
+    "codenerix_extensions.files.models",
+    "codenerix_extensions.files.views",
+    "codenerix_extensions.helpers",
+    "codenerix_extensions.validators",
+    "codenerix_extensions.views",
+]
+
+# Languages that ship a compiled catalog; en is the source language
+COMPILED = ["es"]
+
+GETTEXT = shutil.which("msgfmt") is not None and shutil.which("msgunfmt") is not None
 
 # The package's own scripts, and the crypto-js files cryptography.js says it needs
 STATIC_FILES = [
@@ -55,9 +71,8 @@ def test_no_missing_migrations() -> None:
 
 
 def test_every_module_is_found() -> None:
-    # Guards the parametrization below against walking the wrong directory
-    assert "codenerix_extensions.helpers" in _modules()
-    assert "codenerix_extensions.files.models" in _modules()
+    # Also guards the parametrization below against walking the wrong directory
+    assert _modules() == MODULES
 
 
 @pytest.mark.parametrize("name", _modules())
@@ -72,6 +87,29 @@ def test_catalog_compiles(po: Path, tmp_path: Path) -> None:
         ["msgfmt", "--check", "-o", str(tmp_path / "django.mo"), str(po)],
         check=True,
     )
+
+
+def test_compiled_catalogs_are_the_expected_ones() -> None:
+    shipped = sorted(mo.parts[-3] for mo in PACKAGE_DIR.glob("locale/*/LC_MESSAGES/django.mo"))
+    assert shipped == COMPILED
+
+
+def _entries(mo: Path, out: Path) -> list[str]:
+    # msgunfmt writes the entries sorted; the first one is the header, which
+    # holds dates and names that a rebuild changes
+    subprocess.run(["msgunfmt", "-o", str(out), str(mo)], check=True)
+    return out.read_text(encoding="utf-8").split("\n\n")[1:]
+
+
+@pytest.mark.skipif(not GETTEXT, reason="gettext (msgfmt, msgunfmt) not installed")
+@pytest.mark.parametrize("lang", COMPILED)
+def test_shipped_catalog_matches_its_source(lang: str, tmp_path: Path) -> None:
+    messages = PACKAGE_DIR / "locale" / lang / "LC_MESSAGES"
+    fresh = tmp_path / "fresh.mo"
+    subprocess.run(["msgfmt", "-o", str(fresh), str(messages / "django.po")], check=True)
+    shipped = _entries(messages / "django.mo", tmp_path / "shipped.po")
+    assert shipped
+    assert shipped == _entries(fresh, tmp_path / "fresh.po")
 
 
 @pytest.mark.parametrize("name", STATIC_FILES)

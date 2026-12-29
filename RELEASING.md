@@ -61,8 +61,8 @@ Done once per project; you do **not** repeat this for each release.
    there are no untracked files, and, if the version bump is not committed
    yet, no tracked file differs from `HEAD` but `CHANGELOG` and
    `codenerix_extensions/__init__.py` (`git commit -am` would commit them
-   all), and gettext (`msgfmt`) is installed, since the catalog tests skip
-   without it outside CI.
+   all), and gettext (`msgfmt`, `msgunfmt`) is installed, since the catalog
+   tests skip without it outside CI.
 2. `lint` (ruff, mypy), `test` and `build-check` (a build of a copy of the
    tracked files, plus the file-list guard).
 3. Commits the pending changes as `Release X.Y.Z` (skipped if the bump is
