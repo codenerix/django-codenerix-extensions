@@ -12,6 +12,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Django versions, license and changelog.
 - Secret scanning: a gitleaks pre-commit hook and a CI job check every
   commit (RELEASING.md, "Secret scanning").
+- Release process (RELEASING.md): `make publish` also needs gettext
+  installed, refuses tracked changes besides the version bump, builds from
+  a copy of the tracked files, checks that the sdist as well as the wheel
+  ships exactly the tracked files, and pushes only the release tag with
+  `master`. The "Recovery" section says how to put the release commit back
+  on top of origin after a rejected push.
 
 ## [4.0.5] - 2026-12-04
 ### Changed
