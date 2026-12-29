@@ -27,12 +27,12 @@ class DocumentFileView(View):
         body_json = json.loads(self.request.body.decode('utf-8'))
         if 'doc_path' in body_json and 'filename' in body_json['doc_path']:
             name_file = body_json['doc_path']['filename']
-            self.request.name_file = name_file
+            self.request.name_file = name_file  # type: ignore[attr-defined]
             form.instance.name_file = name_file
         if forms:
-            return super(DocumentFileView, self).form_valid(form, forms)
+            return super(DocumentFileView, self).form_valid(form, forms)  # type: ignore[misc]
         else:
-            return super(DocumentFileView, self).form_valid(form)
+            return super(DocumentFileView, self).form_valid(form)  # type: ignore[misc]
 
 
 class ImageFileView(View):
@@ -40,16 +40,16 @@ class ImageFileView(View):
         body_json = json.loads(self.request.body.decode('utf-8'))
         if 'image' in body_json and 'filename' in body_json['image']:
             name_file = body_json['image']['filename']
-            self.request.name_file = name_file
+            self.request.name_file = name_file  # type: ignore[attr-defined]
             form.instance.name_file = name_file
         else:
             # compatibility with multiforms
-            field_image = "{}_image".format(str(self.form_class).split('.')[-1].replace("'", '').replace('>', ''))
+            field_image = "{}_image".format(str(self.form_class).split('.')[-1].replace("'", '').replace('>', ''))  # type: ignore[attr-defined]
             if field_image in body_json and 'filename' in body_json[field_image]:
                 name_file = body_json[field_image]['filename']
-                self.request.name_file = name_file
+                self.request.name_file = name_file  # type: ignore[attr-defined]
                 form.instance.name_file = name_file
         if forms:
-            return super(ImageFileView, self).form_valid(form, forms)
+            return super(ImageFileView, self).form_valid(form, forms)  # type: ignore[misc]
         else:
-            return super(ImageFileView, self).form_valid(form)
+            return super(ImageFileView, self).form_valid(form)  # type: ignore[misc]

@@ -139,6 +139,12 @@ plugins = ["mypy_django_plugin.main"]
 follow_imports = "normal"
 warn_redundant_casts = true
 warn_unused_ignores = true
+# Bodies of unannotated functions are checked too. The errors they had when
+# this was turned on are silenced line by line with their code (mixins whose
+# form_valid comes from the view they are mixed into, attributes set on the
+# request, an Optional the code does not test); warn_unused_ignores drops any
+# that stops applying.
+check_untyped_defs = true
 
 [tool.django-stubs]
 django_settings_module = "tests.settings"

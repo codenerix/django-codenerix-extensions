@@ -61,7 +61,7 @@ class GenCreateBridge(GenModify, GenBase, CreateView):
                         setattr(related_object, related_field, form.instance)
                         related_object.save()
                         if hasattr(self.object, 'CDNX_refresh_permissions_CDNX'):
-                            self.object.CDNX_refresh_permissions_CDNX()
+                            self.object.CDNX_refresh_permissions_CDNX()  # type: ignore[union-attr]
                 # Return the object already saved properly
                 answer = HttpResponseRedirect(self.get_success_url())
             except CodenerixException:

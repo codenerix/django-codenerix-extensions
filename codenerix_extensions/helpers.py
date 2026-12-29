@@ -116,7 +116,7 @@ class FileBZ2(object):
             mode = self.mode
             if self.binary:
                 mode += 'U'
-            self.file = BZ2File(self.filename, mode)
+            self.file = BZ2File(self.filename, mode)  # type: ignore[call-overload]
         return self.file
 
     def __exit__(self, type, value, traceback):
